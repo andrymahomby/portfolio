@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andry J.D. Razafindrakoto — Développeur IA & Big Data</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & BASE ─── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+:root {
+  --cream: #FAF8F4;
+  --warm-white: #F5F2EC;
+  --ink: #1A1612;
+  --ink-light: #3D3830;
+  --muted: #8C8277;
+  --muted-light: #B8B0A6;
+  --gold: #B8860B;
+  --gold-light: #D4A017;
+  --gold-pale: #F5EDD5;
+  --border: rgba(26,22,18,0.10);
+  --border-strong: rgba(26,22,18,0.18);
+  --shadow-soft: 0 2px 20px rgba(26,22,18,0.07);
+  --shadow-card: 0 4px 32px rgba(26,22,18,0.09);
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ─── CURSOR ─── */
+body { cursor: none; }
+.cursor {
+  width: 10px; height: 10px;
+  background: var(--gold);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9999;
+  transition: transform 0.15s ease, opacity 0.2s;
+  transform: translate(-50%,-50%);
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(184,134,11,0.4);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9998;
+  transition: transform 0.35s ease, width 0.3s, height 0.3s, opacity 0.2s;
+  transform: translate(-50%,-50%);
+}
+
+/* ─── NOISE OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 180px;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.4rem 4rem;
+  background: rgba(250,248,244,0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  transition: padding 0.3s;
+}
+.nav-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.nav-brand em { color: var(--gold); font-style: italic; }
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -3px; left: 0;
+  width: 0; height: 1px; background: var(--gold);
+  transition: width 0.3s;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-links a:hover::after { width: 100%; }
+.nav-cta {
+  font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; text-decoration: none;
+  padding: 0.55rem 1.4rem; border: 1px solid var(--ink);
+  color: var(--ink); background: transparent;
+  transition: background 0.25s, color 0.25s;
+}
+.nav-cta:hover { background: var(--ink); color: var(--cream); }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding: 8rem 4rem 5rem;
+  position: relative; overflow: hidden;
+}
+.hero-bg-line {
+  position: absolute; top: 0; right: 15%;
+  width: 1px; height: 100%;
+  background: linear-gradient(to bottom, transparent, var(--border-strong) 30%, var(--border-strong) 70%, transparent);
+}
+.hero-bg-circle {
+  position: absolute; bottom: -20%; right: -5%;
+  width: 520px; height: 520px;
+  border: 1px solid rgba(184,134,11,0.12);
+  border-radius: 50%;
+  animation: rotateSlow 40s linear infinite;
+}
+.hero-bg-circle2 {
+  position: absolute; bottom: -10%; right: 0%;
+  width: 360px; height: 360px;
+  border: 1px solid rgba(184,134,11,0.08);
+  border-radius: 50%;
+  animation: rotateSlow 28s linear infinite reverse;
+}
+@keyframes rotateSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.hero-content { max-width: 680px; position: relative; z-index: 1; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 0.8rem;
+  font-size: 0.72rem; font-weight: 500; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--gold);
+  margin-bottom: 1.8rem;
+  opacity: 0; animation: fadeUp 0.8s ease 0.2s forwards;
+}
+.hero-eyebrow::before {
+  content: ''; width: 32px; height: 1px; background: var(--gold);
+}
+.hero-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3rem, 6vw, 5.2rem);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.3rem;
+  opacity: 0; animation: fadeUp 0.8s ease 0.35s forwards;
+}
+.hero-name strong { font-weight: 600; }
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--muted);
+  margin-bottom: 2rem;
+  opacity: 0; animation: fadeUp 0.8s ease 0.5s forwards;
+}
+.hero-desc {
+  font-size: 1rem; font-weight: 300; color: var(--ink-light);
+  line-height: 1.8; max-width: 520px; margin-bottom: 3rem;
+  opacity: 0; animation: fadeUp 0.8s ease 0.65s forwards;
+}
+.hero-actions {
+  display: flex; gap: 1.2rem; flex-wrap: wrap;
+  opacity: 0; animation: fadeUp 0.8s ease 0.8s forwards;
+}
+.btn-primary-hero {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  background: var(--ink); color: var(--cream);
+  padding: 0.85rem 2rem; font-size: 0.78rem;
+  font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; text-decoration: none;
+  transition: background 0.25s, transform 0.2s;
+}
+.btn-primary-hero:hover { background: var(--ink-light); transform: translateY(-1px); }
+.btn-secondary-hero {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  background: transparent; color: var(--ink);
+  padding: 0.85rem 2rem; font-size: 0.78rem;
+  font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; text-decoration: none;
+  border: 1px solid var(--border-strong);
+  transition: border-color 0.25s, background 0.25s;
+}
+.btn-secondary-hero:hover { border-color: var(--gold); color: var(--gold); }
+.hero-stats {
+  display: flex; gap: 3rem; margin-top: 4rem; padding-top: 3rem;
+  border-top: 1px solid var(--border);
+  opacity: 0; animation: fadeUp 0.8s ease 1s forwards;
+}
+.hero-stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.4rem; font-weight: 600; color: var(--ink);
+  line-height: 1;
+}
+.hero-stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; letter-spacing: 0.05em; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── SECTION BASE ─── */
+.section { padding: 7rem 4rem; position: relative; }
+.section-alt { background: var(--warm-white); }
+.section-header { margin-bottom: 4rem; }
+.section-number {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.75rem; color: var(--gold); letter-spacing: 0.2em;
+  font-weight: 400; margin-bottom: 0.6rem; display: block;
+}
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 300; line-height: 1.15;
+}
+.section-title strong { font-weight: 600; }
+.section-line {
+  width: 60px; height: 1px; background: var(--gold);
+  margin-top: 1.2rem;
+}
+.container { max-width: 1100px; margin: 0 auto; }
+
+/* ─── ABOUT ─── */
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+.about-portrait {
+  position: relative;
+}
+.about-portrait-frame {
+  width: 100%; aspect-ratio: 3/4;
+  background: var(--warm-white);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.portrait-initials {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 7rem; font-weight: 300; color: var(--border-strong);
+  letter-spacing: -0.04em; line-height: 1; text-align: center;
+}
+.portrait-deco {
+  position: absolute; bottom: -1px; right: -1px;
+  width: 40%; height: 40%;
+  border-top: 1px solid var(--gold);
+  border-left: 1px solid var(--gold);
+}
+.about-portrait-accent {
+  position: absolute; top: 1.5rem; left: -1.5rem;
+  width: calc(100% - 1.5rem); height: calc(100% - 1.5rem);
+  border: 1px solid var(--border); z-index: -1;
+}
+.about-text p { color: var(--ink-light); margin-bottom: 1.4rem; font-size: 1rem; }
+.about-badges { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+.badge {
+  font-size: 0.72rem; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; padding: 0.4rem 1rem;
+  border: 1px solid var(--border); color: var(--muted);
+  background: transparent; transition: border-color 0.2s, color 0.2s;
+}
+.badge:hover { border-color: var(--gold); color: var(--gold-light); }
+.badge.highlight { border-color: var(--gold); color: var(--gold); }
+
+/* ─── PROJECTS ─── */
+.projects-list { display: flex; flex-direction: column; gap: 2px; }
+.project-item {
+  display: grid; grid-template-columns: 80px 1fr auto;
+  gap: 2.5rem; align-items: start;
+  padding: 2.8rem 0;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s;
+  cursor: default;
+}
+.project-item:first-child { border-top: 1px solid var(--border); }
+.project-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.8rem; font-weight: 300;
+  color: var(--border-strong); line-height: 1; padding-top: 0.3rem;
+  transition: color 0.3s;
+}
+.project-item:hover .project-num { color: var(--gold); }
+.project-body { padding-top: 0.2rem; }
+.project-category {
+  font-size: 0.68rem; font-weight: 500; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem;
+}
+.project-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.65rem; font-weight: 600; margin-bottom: 0.8rem; line-height: 1.2;
+}
+.project-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.7; max-width: 560px; margin-bottom: 1.2rem; }
+.project-tech { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tech-tag {
+  font-size: 0.68rem; font-weight: 500; letter-spacing: 0.08em;
+  text-transform: uppercase; padding: 0.25rem 0.7rem;
+  background: var(--gold-pale); color: var(--gold);
+  border-radius: 0;
+}
+.project-kpis { display: flex; flex-direction: column; gap: 1rem; align-items: flex-end; min-width: 110px; }
+.kpi-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem; font-weight: 600; color: var(--ink); line-height: 1;
+  text-align: right;
+}
+.kpi-label { font-size: 0.68rem; color: var(--muted); text-align: right; letter-spacing: 0.04em; }
+
+/* ─── SKILLS ─── */
+.skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+.skill-group { }
+.skill-group-title {
+  font-size: 0.7rem; font-weight: 500; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 1.4rem;
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.skill-group-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.skill-bars { display: flex; flex-direction: column; gap: 0.9rem; }
+.skill-row { }
+.skill-name { font-size: 0.85rem; color: var(--ink-light); margin-bottom: 0.4rem; display: flex; justify-content: space-between; }
+.skill-name span { color: var(--muted); font-size: 0.75rem; }
+.skill-bar-track {
+  height: 2px; background: var(--border); border-radius: 0; overflow: hidden;
+}
+.skill-bar-fill {
+  height: 100%; background: var(--gold);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 0;
+}
+.skill-bar-fill.animated { transform: scaleX(1); }
+
+/* ─── EDUCATION ─── */
+.edu-timeline { position: relative; padding-left: 2rem; }
+.edu-timeline::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 1px; background: var(--border);
+}
+.edu-item { position: relative; padding: 0 0 3.5rem 2.5rem; }
+.edu-item:last-child { padding-bottom: 0; }
+.edu-dot {
+  position: absolute; left: -2rem;
+  top: 0.35rem; transform: translateX(-50%);
+  width: 9px; height: 9px;
+  border: 1px solid var(--gold); background: var(--cream);
+  border-radius: 50%;
+}
+.edu-item.current .edu-dot { background: var(--gold); }
+.edu-date {
+  font-size: 0.7rem; font-weight: 500; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem;
+}
+.edu-degree {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem; font-weight: 600; margin-bottom: 0.3rem;
+}
+.edu-school { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.6rem; }
+.edu-desc { font-size: 0.875rem; color: var(--ink-light); max-width: 580px; }
+.edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 5rem; }
+
+/* ─── CERTIF ─── */
+.certif-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 1rem; }
+.certif-card {
+  border: 1px solid var(--border); padding: 1.8rem;
+  transition: border-color 0.25s, transform 0.2s, box-shadow 0.25s;
+}
+.certif-card:hover { border-color: var(--gold); transform: translateY(-3px); box-shadow: var(--shadow-card); }
+.certif-icon {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem; color: var(--gold); margin-bottom: 1rem; display: block;
+}
+.certif-title { font-size: 0.9rem; font-weight: 500; margin-bottom: 0.3rem; }
+.certif-date { font-size: 0.75rem; color: var(--muted); }
+
+/* ─── CONTACT ─── */
+.contact-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+.contact-intro {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  font-weight: 300; line-height: 1.3; margin-bottom: 1.5rem;
+}
+.contact-intro strong { font-weight: 600; }
+.contact-text { font-size: 0.9rem; color: var(--muted); line-height: 1.8; margin-bottom: 2.5rem; }
+.contact-links { display: flex; flex-direction: column; gap: 0; }
+.contact-link {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 0; border-bottom: 1px solid var(--border);
+  text-decoration: none; color: var(--ink);
+  transition: color 0.2s;
+  font-size: 0.9rem;
+}
+.contact-link:first-child { border-top: 1px solid var(--border); }
+.contact-link:hover { color: var(--gold); }
+.contact-link-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 0.2rem; }
+.contact-link-arrow { font-size: 1.2rem; color: var(--muted); transition: transform 0.2s, color 0.2s; }
+.contact-link:hover .contact-link-arrow { transform: translate(3px, -3px); color: var(--gold); }
+.contact-info-block { padding: 2.5rem; background: var(--warm-white); border: 1px solid var(--border); }
+.contact-info-row { display: flex; align-items: flex-start; gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--border); }
+.contact-info-row:last-child { border-bottom: none; }
+.contact-info-icon { font-size: 1.1rem; color: var(--gold); margin-top: 0.1rem; }
+.contact-info-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.contact-info-val { font-size: 0.88rem; color: var(--ink); margin-top: 0.1rem; }
+.availability-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.72rem; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: #2d7a4f; background: #e8f5ee;
+  padding: 0.45rem 1rem; border: 1px solid #a8d8b8;
+}
+.avail-dot { width: 6px; height: 6px; background: #2d7a4f; border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+
+/* ─── FOOTER ─── */
+footer {
+  padding: 2.5rem 4rem;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--cream);
+}
+.footer-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem; font-weight: 600; color: var(--ink);
+}
+.footer-copy { font-size: 0.75rem; color: var(--muted); }
+.footer-links { display: flex; gap: 1.5rem; }
+.footer-links a { font-size: 0.72rem; color: var(--muted); text-decoration: none; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+.footer-links a:hover { color: var(--gold); }
+
+/* ─── REVEAL ANIMATION ─── */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  nav { padding: 1.2rem 2rem; }
+  .nav-links { display: none; }
+  .hero { padding: 7rem 2rem 4rem; }
+  .section { padding: 5rem 2rem; }
+  .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .about-portrait { max-width: 300px; }
+  .project-item { grid-template-columns: 60px 1fr; }
+  .project-kpis { display: none; }
+  .skills-grid { grid-template-columns: 1fr 1fr; }
+  .certif-grid { grid-template-columns: 1fr 1fr; }
+  .edu-grid { grid-template-columns: 1fr; }
+  .contact-wrapper { grid-template-columns: 1fr; gap: 3rem; }
+  footer { flex-direction: column; gap: 1.2rem; text-align: center; padding: 2rem; }
+  .footer-links { justify-content: center; }
+}
+@media (max-width: 600px) {
+  .hero-stats { gap: 1.5rem; }
+  .skills-grid { grid-template-columns: 1fr; }
+  .certif-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Curseur custom -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- ─── NAVIGATION ─── -->
+<nav>
+  <a href="#hero" class="nav-brand">ARD<em>.</em></a>
+  <ul class="nav-links">
+    <li><a href="#about">Profil</a></li>
+    <li><a href="#projects">Projets</a></li>
+    <li><a href="#skills">Compétences</a></li>
+    <li><a href="#education">Formation</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="mailto:akombamazoto7@gmail.com" class="nav-cta">Me contacter</a>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section id="hero" class="hero">
+  <div class="hero-bg-line"></div>
+  <div class="hero-bg-circle"></div>
+  <div class="hero-bg-circle2"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Fianarantsoa, Madagascar — Disponible</div>
+    <h1 class="hero-name">Andry Jean<br><strong>Donatien Razafindrakoto</strong></h1>
+    <p class="hero-title">Développeur IA · Data Scientist · Ingénieur Big Data</p>
+    <p class="hero-desc">
+      Je transforme des données massives en systèmes intelligents, des pipelines distribués en valeur métier concrète — dans les RH, le marketing digital et au-delà.
+    </p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn-primary-hero">Voir mes projets →</a>
+      <a href="#contact" class="btn-secondary-hero">Me contacter</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num">4+</div>
+        <div class="hero-stat-label">Projets data & IA</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">80%</div>
+        <div class="hero-stat-label">Gain de performance ETL</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">M2</div>
+        <div class="hero-stat-label">Intelligence Artificielle</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── ABOUT ─── -->
+<section id="about" class="section section-alt">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-portrait reveal">
+        <div class="about-portrait-accent"></div>
+        <div class="about-portrait-frame">
+          <div class="portrait-initials">A<br>RD</div>
+          <div class="portrait-deco"></div>
+        </div>
+      </div>
+      <div class="about-text">
+        <div class="section-header reveal">
+          <span class="section-number">01 — À propos</span>
+          <h2 class="section-title">Passionné par<br><strong>l'intelligence des données</strong></h2>
+          <div class="section-line"></div>
+        </div>
+        <p class="reveal reveal-delay-1">
+          Développeur IA spécialisé en Big Data, actuellement en Master II à l'École Nationale d'Informatique de Fianarantsoa, je conçois des solutions data-driven qui créent un impact mesurable sur les organisations.
+        </p>
+        <p class="reveal reveal-delay-2">
+          Mon approche allie rigueur mathématique et pragmatisme engineering — des pipelines ETL distribués avec PySpark aux modèles ML prédictifs déployés en production, en passant par l'automatisation intelligente des processus métiers.
+        </p>
+        <div class="about-badges reveal reveal-delay-3">
+          <span class="badge highlight">Python</span>
+          <span class="badge highlight">PySpark</span>
+          <span class="badge highlight">Machine Learning</span>
+          <span class="badge">NLP</span>
+          <span class="badge">Docker</span>
+          <span class="badge">Apache Airflow</span>
+          <span class="badge">FastAPI</span>
+          <span class="badge">PostgreSQL</span>
+          <span class="badge">Power BI</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PROJECTS ─── -->
+<section id="projects" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-number">02 — Projets</span>
+      <h2 class="section-title">Réalisations<br><strong>& Expériences</strong></h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="projects-list">
+
+      <div class="project-item reveal">
+        <div class="project-num">01</div>
+        <div class="project-body">
+          <div class="project-category">Big Data · Pipeline ETL</div>
+          <div class="project-name">Pipeline ETL Big Data — Apache Spark</div>
+          <p class="project-desc">
+            Conception d'un pipeline ETL complet en PySpark avec ingestion multi-sources (CSV, JSON, API REST) et transformations distribuées sur volumes supérieurs à 10 Go. Stockage en Data Warehouse PostgreSQL avec génération automatique de rapports Power BI. Orchestration Airflow.
+          </p>
+          <div class="project-tech">
+            <span class="tech-tag">PySpark</span>
+            <span class="tech-tag">Apache Airflow</span>
+            <span class="tech-tag">PostgreSQL</span>
+            <span class="tech-tag">Power BI</span>
+            <span class="tech-tag">Parquet</span>
+            <span class="tech-tag">Hadoop HDFS</span>
+          </div>
+        </div>
+        <div class="project-kpis">
+          <div>
+            <div class="kpi-val">80%</div>
+            <div class="kpi-label">Réduction du temps de traitement</div>
+          </div>
+          <div>
+            <div class="kpi-val">&gt;10 Go</div>
+            <div class="kpi-label">Volume traité</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-item reveal">
+        <div class="project-num">02</div>
+        <div class="project-body">
+          <div class="project-category">Machine Learning · RH</div>
+          <div class="project-name">Intelligence Prédictive RH — Anticipation du Turnover</div>
+          <p class="project-desc">
+            Solution RH data-driven combinant pipeline de données, modèles ML (Random Forest, XGBoost) et dashboard interactif Streamlit pour prédire les risques de départ et automatiser les alertes managériales en temps réel.
+          </p>
+          <div class="project-tech">
+            <span class="tech-tag">Random Forest</span>
+            <span class="tech-tag">XGBoost</span>
+            <span class="tech-tag">Streamlit</span>
+            <span class="tech-tag">Python</span>
+            <span class="tech-tag">Scikit-learn</span>
+          </div>
+        </div>
+        <div class="project-kpis">
+          <div>
+            <div class="kpi-val">60%</div>
+            <div class="kpi-label">Réduction temps d'analyse RH</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-item reveal">
+        <div class="project-num">03</div>
+        <div class="project-body">
+          <div class="project-category">IA · Marketing Digital</div>
+          <div class="project-name">Optimisation Marketing Digital par IA</div>
+          <p class="project-desc">
+            Modèles de segmentation prédictive (CLV — Customer Lifetime Value, Churn) pour identifier les profils clients à forte valeur. Pipeline automatisé de l'ingestion à la visualisation des insights.
+          </p>
+          <div class="project-tech">
+            <span class="tech-tag">CLV</span>
+            <span class="tech-tag">Churn Prediction</span>
+            <span class="tech-tag">Segmentation</span>
+            <span class="tech-tag">Python</span>
+            <span class="tech-tag">KNIME</span>
+          </div>
+        </div>
+        <div class="project-kpis">
+          <div>
+            <div class="kpi-val">35%</div>
+            <div class="kpi-label">Amélioration ciblage marketing</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-item reveal">
+        <div class="project-num">04</div>
+        <div class="project-body">
+          <div class="project-category">Backend · DevOps</div>
+          <div class="project-name">FastHub — API Backend Haute Performance</div>
+          <p class="project-desc">
+            API REST FastAPI avec authentification JWT, documentation Swagger auto-générée, PostgreSQL et déploiement Docker. Pipeline CI/CD complet via GitHub Actions avec tests unitaires automatisés et monitoring des performances.
+          </p>
+          <div class="project-tech">
+            <span class="tech-tag">FastAPI</span>
+            <span class="tech-tag">JWT</span>
+            <span class="tech-tag">Docker</span>
+            <span class="tech-tag">GitHub Actions</span>
+            <span class="tech-tag">PostgreSQL</span>
+            <span class="tech-tag">Swagger</span>
+          </div>
+        </div>
+        <div class="project-kpis">
+          <div>
+            <div class="kpi-val">100%</div>
+            <div class="kpi-label">Tests automatisés</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── SKILLS ─── -->
+<section id="skills" class="section section-alt">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-number">03 — Compétences</span>
+      <h2 class="section-title">Stack<br><strong>Technique</strong></h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="reveal">
+        <div class="skill-group-title">Langages & Frameworks</div>
+        <div class="skill-bars">
+          <div class="skill-row">
+            <div class="skill-name">Python <span>Expert</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:0.92" data-width="0.92"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">FastAPI / Django / Flask <span>Avancé</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="0.85"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">Java <span>Intermédiaire</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="0.68"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">Node.js / SQL <span>Avancé</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="0.80"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-1">
+        <div class="skill-group-title">Big Data & IA</div>
+        <div class="skill-bars">
+          <div class="skill-row">
+            <div class="skill-name">Apache Spark / PySpark <span>Avancé</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="0.88"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">Machine Learning <span>Avancé</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="0.87"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">NLP <span>Intermédiaire</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="0.72"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">Apache Kafka / Airflow <span>Avancé</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="0.82"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-2">
+        <div class="skill-group-title">DevOps & Outils</div>
+        <div class="skill-bars">
+          <div class="skill-row">
+            <div class="skill-name">Docker / CI-CD <span>Avancé</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="0.83"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">PostgreSQL / MongoDB <span>Avancé</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="0.84"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">Power BI / Streamlit <span>Avancé</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="0.80"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-name">KNIME (ETL no-code) <span>Avancé</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="0.78"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Certifications -->
+    <div style="margin-top: 4rem;">
+      <div class="section-number reveal" style="margin-bottom: 1.5rem;">Certifications</div>
+      <div class="certif-grid">
+        <div class="certif-card reveal">
+          <span class="certif-icon">◆</span>
+          <div class="certif-title">Data Science avec KNIME</div>
+          <div class="certif-date">Août 2025 · ETL, workflows analytiques, no-code</div>
+        </div>
+        <div class="certif-card reveal reveal-delay-1">
+          <span class="certif-icon">◆</span>
+          <div class="certif-title">Analyse & Rédaction Professionnelle</div>
+          <div class="certif-date">Communication & documentation technique</div>
+        </div>
+        <div class="certif-card reveal reveal-delay-2">
+          <span class="certif-icon">◆</span>
+          <div class="certif-title">Évaluation de Performance ML</div>
+          <div class="certif-date">Métriques, validation croisée, optimisation</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── EDUCATION ─── -->
+<section id="education" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-number">04 — Formation</span>
+      <h2 class="section-title">Parcours<br><strong>Académique</strong></h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="edu-grid">
+      <div class="edu-timeline">
+        <div class="edu-item current reveal">
+          <div class="edu-dot"></div>
+          <div class="edu-date">2025 — 2026 · En cours</div>
+          <div class="edu-degree">Master II — Intelligence Artificielle</div>
+          <div class="edu-school">École Nationale d'Informatique · Université de Fianarantsoa</div>
+          <div class="edu-desc">Deep Learning, NLP, Vision par Ordinateur, systèmes d'aide à la décision et Big Data.</div>
+        </div>
+        <div class="edu-item current reveal reveal-delay-1">
+          <div class="edu-dot"></div>
+          <div class="edu-date">2025 — 2026 · En cours</div>
+          <div class="edu-degree">Master II — Sciences & Technologie, Mathématiques</div>
+          <div class="edu-school">École Normale Supérieure · Université de Fianarantsoa</div>
+          <div class="edu-desc">Algèbre linéaire avancée, optimisation, statistiques mathématiques et modélisation pour l'IA.</div>
+        </div>
+      </div>
+      <div class="edu-timeline">
+        <div class="edu-item reveal">
+          <div class="edu-dot"></div>
+          <div class="edu-date">2024 — 2025</div>
+          <div class="edu-degree">Master I — Intelligence Artificielle</div>
+          <div class="edu-school">École Nationale d'Informatique · Université de Fianarantsoa</div>
+          <div class="edu-desc">Mémoire : Solution IA de prédiction du turnover RH avec dashboard Streamlit interactif.</div>
+        </div>
+        <div class="edu-item reveal reveal-delay-1">
+          <div class="edu-dot"></div>
+          <div class="edu-date">2020</div>
+          <div class="edu-degree">Licence — Mathématiques & Informatique</div>
+          <div class="edu-school">École Normale Supérieure · Université de Fianarantsoa</div>
+          <div class="edu-desc">Fondements mathématiques et informatiques pour l'ingénierie logicielle et la data science.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CONTACT ─── -->
+<section id="contact" class="section section-alt">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-number">05 — Contact</span>
+      <h2 class="section-title">Travaillons<br><strong>Ensemble</strong></h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="contact-wrapper">
+      <div>
+        <div class="availability-badge reveal">
+          <span class="avail-dot"></span> Disponible pour de nouvelles opportunités
+        </div>
+        <p class="contact-intro reveal">
+          Un projet <strong>data & IA</strong> ?<br>Je suis ouvert aux collaborations.
+        </p>
+        <p class="contact-text reveal">
+          Que vous ayez besoin d'un pipeline Big Data, d'un modèle ML prédictif ou d'une API backend robuste — discutons de la façon dont je peux contribuer à vos objectifs.
+        </p>
+        <div class="contact-links reveal">
+          <a href="mailto:akombamazoto7@gmail.com" class="contact-link">
+            <div>
+              <div class="contact-link-label">Email</div>
+              <div>akombamazoto7@gmail.com</div>
+            </div>
+            <span class="contact-link-arrow">↗</span>
+          </a>
+          <a href="https://www.linkedin.com/in/andry-jean-donatien-razafindrakoto-7082b1350/" class="contact-link" target="_blank">
+            <div>
+              <div class="contact-link-label">LinkedIn</div>
+              <div>Andry Jean Donatien Razafindrakoto</div>
+            </div>
+            <span class="contact-link-arrow">↗</span>
+          </a>
+          <a href="https://github.com/andrymahomby" class="contact-link" target="_blank">
+            <div>
+              <div class="contact-link-label">GitHub</div>
+              <div>github.com/andrymahomby</div>
+            </div>
+            <span class="contact-link-arrow">↗</span>
+          </a>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-1">
+        <div class="contact-info-block">
+          <div class="contact-info-row">
+            <div class="contact-info-icon">◎</div>
+            <div>
+              <div class="contact-info-label">Localisation</div>
+              <div class="contact-info-val">Fianarantsoa, Madagascar</div>
+            </div>
+          </div>
+          <div class="contact-info-row">
+            <div class="contact-info-icon">◎</div>
+            <div>
+              <div class="contact-info-label">Téléphone</div>
+              <div class="contact-info-val">+261 34 462 40 50</div>
+            </div>
+          </div>
+          <div class="contact-info-row">
+            <div class="contact-info-icon">◎</div>
+            <div>
+              <div class="contact-info-label">Langues</div>
+              <div class="contact-info-val">Malagasy (natif) · Français (courant) · Anglais (intermédiaire)</div>
+            </div>
+          </div>
+          <div class="contact-info-row">
+            <div class="contact-info-icon">◎</div>
+            <div>
+              <div class="contact-info-label">Disponibilité</div>
+              <div class="contact-info-val">Immédiate · Télétravail ou présentiel</div>
+            </div>
+          </div>
+          <div class="contact-info-row">
+            <div class="contact-info-icon">◎</div>
+            <div>
+              <div class="contact-info-label">Domaines recherchés</div>
+              <div class="contact-info-val">IA · Big Data · Data Science · Backend · MLOps</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-brand">ARD<em style="color:var(--gold);font-style:italic">.</em></div>
+  <div class="footer-copy">© 2026 Andry Jean Donatien Razafindrakoto</div>
+  <div class="footer-links">
+    <a href="mailto:akombamazoto7@gmail.com">Email</a>
+    <a href="https://www.linkedin.com/in/andry-jean-donatien-razafindrakoto-7082b1350/" target="_blank">LinkedIn</a>
+    <a href="https://github.com/andrymahomby" target="_blank">GitHub</a>
+  </div>
+</footer>
+
+<script>
+// ── Cursor
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);}
+animRing();
+document.querySelectorAll('a,button,.project-item,.certif-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='56px';ring.style.height='56px';ring.style.borderColor='rgba(184,134,11,0.6)';});
+  el.addEventListener('mouseleave',()=>{ring.style.width='36px';ring.style.height='36px';ring.style.borderColor='rgba(184,134,11,0.4)';});
+});
+
+// ── Scroll reveal
+const obs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      // animate skill bars
+      e.target.querySelectorAll('.skill-bar-fill').forEach(bar=>{
+        const w = bar.dataset.width || 0.7;
+        bar.style.transform = 'scaleX('+w+')';
+        bar.classList.add('animated');
+      });
+    }
+  });
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// also observe skill bars inside already-visible sections
+document.querySelectorAll('.skill-bar-fill').forEach(bar=>{
+  const obs2 = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const w = bar.dataset.width || 0.7;
+        setTimeout(()=>{bar.style.transform='scaleX('+w+')';},200);
+        obs2.disconnect();
+      }
+    });
+  },{threshold:0.3});
+  obs2.observe(bar);
+});
+
+// ── Nav shrink on scroll
+window.addEventListener('scroll',()=>{
+  const nav = document.querySelector('nav');
+  if(window.scrollY>60){nav.style.padding='0.9rem 4rem';}
+  else{nav.style.padding='1.4rem 4rem';}
+});
+</script>
+</body>
+</html>
